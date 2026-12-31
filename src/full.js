@@ -3,6 +3,7 @@
 import "@fontsource-variable/outfit";
 import "./style.css";
 import * as backend from "./backend.js";
+import { accentPicker, startAccent } from "./accent.js";
 import * as store from "./store.js";
 import { ask, averageLight, chips, desk, el, lightChanged, paint, silence, slider, tabs } from "./parts.js";
 const { state } = store;
@@ -23,7 +24,7 @@ lightChanged(dim);
 function room() {
   const width = innerWidth - SIDE - 56;
   const height = Math.min(innerHeight - 330, 420);
-  return el("div.room", {}, el("div.table"), el("div.glow"), el("h1", {}, "Dimple"),
+  return el("div.room", {}, el("div.table"), el("div.glow"), el("h1", {}, "Dimple"), accentPicker(draw),
     state.screens.length > 0 ? desk(width, height, 30) : el("p.nobody", {}, state.busy ? "Looking for your screens" : "No screen found. Check the cable, then look again."),
     el("div.presets", {}, ...store.presets().filter((p) => p.each.length).map(preset)));
 }
@@ -66,4 +67,5 @@ addEventListener("resize", () => {
   resized = requestAnimationFrame(draw);
 });
 backend.onOpened(store.refresh);
+startAccent();
 store.start(draw);

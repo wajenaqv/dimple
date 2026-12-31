@@ -3,6 +3,7 @@
 import "@fontsource-variable/outfit";
 import "./style.css";
 import * as backend from "./backend.js";
+import { startAccent } from "./accent.js";
 import * as store from "./store.js";
 import { chips, desk, el, paint, silence, slider, tabs } from "./parts.js";
 const { state } = store;
@@ -34,4 +35,5 @@ function rows(screen) {
 addEventListener("keydown", (event) => event.key === "Escape" && backend.closePanel());
 document.fonts.ready.then(draw);
 backend.onOpened(store.refresh);
+startAccent();
 store.start(draw);

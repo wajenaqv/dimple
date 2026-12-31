@@ -65,6 +65,7 @@ Windows 11 puts new icons behind the **^** arrow. Drag Dimple's out next to the 
 | --- | --- |
 | **Every setting** | Whatever the picked screen answers for: picture, colour, sound, input, power |
 | **Your presets** | "Save" on Day, Evening or Night keeps the brightness your screens have now |
+| **Your color** | Yellow to start with. The round button at the top changes it: a few to pick from, any of your own, or the one that stands out in your wallpaper, live wallpapers included |
 | **Nothing is final** | Undo is shared with the panel, and "Put it all back" returns to how things were when Dimple started |
 | **It checks** | After every change Dimple asks the monitor what it has now, and says so if the monitor kept its old value |
 | **It asks first** | Switching input or power can leave a screen black, so those need a yes |

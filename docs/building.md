@@ -6,6 +6,7 @@ bun run tauri dev                         the app, reloading as you edit (Vite o
 bun run tauri build --no-bundle           target/release/dimple.exe
 cargo build --release -p dimple-cli      target/release/dimple-cli.exe
 cargo test --workspace
+bun test
 ```
 
 The icon is drawn in `assets/icon.svg`. After changing it: `bun run tauri icon assets/icon.svg`, delete `src-tauri/icons/android` and `ios`, then `bun scripts/icon-ico.js` (Windows wants bitmaps up to 128 px in `icon.ico`, which `tauri icon` doesn't make), and `cargo clean -p dimple --release` so the next build embeds it.

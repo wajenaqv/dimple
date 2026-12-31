@@ -19,6 +19,8 @@ export function change(number, name, value, confirmed) {
 export const openFull = () => (inApp ? invoke("open_full") : window.open("/index.html"));
 export const closePanel = () => inApp && invoke("close_panel");
 export const fitPanel = (height) => inApp && invoke("fit_panel", { height });
+/** The desktop in small: red, green, blue, red, … */
+export const wallpaper = () => (inApp ? invoke("wallpaper_pixels") : Promise.resolve(Array.from({ length: 300 }, (_, i) => (i % 5 ? [6, 8, 20] : [70, 130, 230])).flat()));
 /** Runs each time this window is brought up. */
 export const onOpened = (run) => inApp && listen("opened", run);
 

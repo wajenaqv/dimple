@@ -2,12 +2,15 @@
 //! clock. `screens` finds the monitors and reads their settings, `change`
 //! writes one; the rest is the tray icon and where the panel goes.
 
+mod wallpaper;
+
 use dimple_core::Outcome;
 use dimple_core::ddc::{self, Monitor};
 use dimple_core::settings::{self, Listed, Setting};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::sync::Mutex;
+use std::thread::sleep;
 use std::time::{Duration, Instant};
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -23,6 +26,8 @@ struct Desk {
     /// A standard monitor's own list of codes and values, by model id.
     /// Asking for it takes a second or two, so it's asked once.
     lists: HashMap<String, Vec<Listed>>,
+    /// Every setting a model has answered for, and what it said last.
+    heard: HashMap<(String, u8), ddc::Value>,
     /// What the last read found, for the second window to start from.
     last: Option<Vec<Screen>>,
 }
@@ -87,19 +92,25 @@ fn screens(desk: State<Mutex<Desk>>, fresh: bool) -> Vec<Screen> {
 fn read_screens(desk: &mut Desk) -> Vec<Screen> {
     desk.monitors = ddc::all();
     // Borrow the two fields separately: one is read while the other is filled.
-    let Desk { monitors, lists, .. } = desk;
+    let Desk { monitors, lists, heard, .. } = desk;
 
     let mut found = Vec::new();
     for m in monitors.iter() {
         let table = settings::for_model(&m.id);
         // Read first; only a monitor that answers is worth asking for its list.
-        let read: Vec<(&Setting, ddc::Value)> = table
-            .iter()
-            .filter_map(|s| m.get(s.code, 2).map(|v| (s, v)))
-            .collect();
+        let read = read_all(table, |s| m.get(s.code, 2), |s| heard.get(&(m.id.clone(), s.code)).copied());
+        for (s, v) in &read {
+            heard.insert((m.id.clone(), s.code), *v);
+        }
         if !read.is_empty() && settings::is_standard(&m.id) && !lists.contains_key(&m.id) {
-            let capabilities = m.capabilities().unwrap_or_default();
-            lists.insert(m.id.clone(), settings::listed(&capabilities));
+            // Kept only once it has come through, so a missed one is asked for again.
+            let list = (0..3).find_map(|_| {
+                sleep(BREATH);
+                m.capabilities().map(|text| settings::listed(&text)).filter(|list| !list.is_empty())
+            });
+            if let Some(list) = list {
+                lists.insert(m.id.clone(), list);
+            }
         }
         let listed = lists.get(&m.id);
 
@@ -138,6 +149,39 @@ fn read_screens(desk: &mut Desk) -> Vec<Screen> {
         });
     }
     found
+}
+
+/// Between two questions, or a monitor may skip one or repeat its last answer.
+const BREATH: Duration = Duration::from_millis(40);
+
+/// Read a monitor's settings, allowing for one that drops an answer now and
+/// then: what it missed is asked for once more, and a setting it has answered
+/// for before (`heard`) keeps its last value rather than vanish.
+fn read_all(
+    table: &'static [Setting],
+    ask: impl Fn(&Setting) -> Option<ddc::Value>,
+    heard: impl Fn(&Setting) -> Option<ddc::Value>,
+) -> Vec<(&'static Setting, ddc::Value)> {
+    let paced = |s: &Setting| {
+        sleep(BREATH);
+        ask(s)
+    };
+    let mut answers: Vec<Option<ddc::Value>> = Vec::new();
+    for s in table {
+        // Three misses and nothing else: it isn't listening at all.
+        if answers.len() == 3 && answers.iter().all(Option::is_none) {
+            return Vec::new();
+        }
+        answers.push(paced(s));
+    }
+    for (s, answer) in table.iter().zip(&mut answers) {
+        // A choice with no name may be a slip as well.
+        let odd = |v: &ddc::Value| !s.choices.is_empty() && !s.choices.iter().any(|(c, _)| *c == v.current & 0xFF);
+        if answer.as_ref().is_none_or(odd) {
+            *answer = paced(s).or(*answer).or_else(|| heard(s));
+        }
+    }
+    table.iter().zip(answers).filter_map(|(s, v)| Some((s, v?))).collect()
 }
 
 /// A setting's choices: the ones the monitor itself lists when it lists any,
@@ -323,6 +367,12 @@ fn open_full(app: AppHandle) {
     show_main(&app);
 }
 
+/// The desktop in small, for an accent colour that goes with it.
+#[tauri::command(async)]
+fn wallpaper_pixels() -> Result<Vec<u8>, String> {
+    wallpaper::pixels().ok_or_else(|| "Windows didn't show the wallpaper.".to_string())
+}
+
 /// The icon by the clock: a click opens the quick panel, a right click a menu.
 fn add_tray(app: &tauri::App) -> tauri::Result<()> {
     let starts = app.autolaunch().is_enabled().unwrap_or(false);
@@ -382,7 +432,7 @@ pub fn run() {
             }
             _ => {}
         })
-        .invoke_handler(tauri::generate_handler![screens, change, fit_panel, close_panel, open_full])
+        .invoke_handler(tauri::generate_handler![screens, change, fit_panel, close_panel, open_full, wallpaper_pixels])
         .run(tauri::generate_context!())
         .expect("Dimple could not start");
 }
@@ -390,6 +440,34 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cell::RefCell;
+
+    #[test]
+    fn a_dropped_answer_does_not_lose_the_setting() {
+        let value = |current| Some(ddc::Value { current, max: 100 });
+        let asked = RefCell::new(HashMap::<&str, u32>::new());
+        let ask = |s: &Setting| {
+            let mut asked = asked.borrow_mut();
+            let times = asked.entry(s.name).or_default();
+            *times += 1;
+            match (s.name, *times) {
+                ("green", 1) | ("mute", _) | ("volume", _) => None, // green slips once, the others stay silent
+                ("input", 1) => value(9),                           // a slip that a second question clears up
+                ("input", _) => value(17),
+                ("power", _) => value(9), // means nothing, however often it is asked
+                _ => value(1),
+            }
+        };
+        let heard = |s: &Setting| if s.name == "volume" { value(33) } else { None };
+        let read: HashMap<&str, u32> = read_all(settings::SETTINGS, ask, heard).into_iter().map(|(s, v)| (s.name, v.current)).collect();
+        assert_eq!(read["green"], 1);
+        assert_eq!(read["input"], 17);
+        assert_eq!(read["volume"], 33);
+        assert_eq!(read["power"], 9);
+        assert!(!read.contains_key("mute"));
+        // a monitor that says nothing is given up on, whatever it said before
+        assert!(read_all(settings::SETTINGS, |_| None, |_| value(1)).is_empty());
+    }
 
     #[test]
     fn numbers_without_a_name_are_not_choices() {
@@ -413,7 +491,9 @@ mod tests {
     #[test]
     #[ignore]
     fn live_screens() {
+        // twice, as the app does when it reads again
         let mut desk = Desk::default();
+        read_screens(&mut desk);
         for screen in read_screens(&mut desk) {
             println!(
                 "{} {} ({}) {}x{} at {},{}",
