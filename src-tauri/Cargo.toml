@@ -1,6 +1,6 @@
 [package]
 name = "dimple"
-version = "0.3.0"
+version = "0.3.1"
 description = "Change a monitor's settings from the desktop, for when its buttons are broken"
 authors = ["Mohammad Wajih"]
 license = "MIT"

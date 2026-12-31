@@ -63,7 +63,9 @@ function picture(screen, width, height) {
   const number = el("span.level");
   const lit = el("div.lit", {}, el("span.level"));
   const input = keyed(el("input", { type: "range", min: 0, max: 100, "aria-label": `${screen.name} brightness` }), `pic${screen.number}`);
+  let shown = control.value; // ahead of the monitor while a change is under way
   const paint = (value) => {
+    shown = value;
     const p = percent(control, value);
     number.textContent = lit.firstChild.textContent = p;
     lit.style.height = p + "%";
@@ -90,12 +92,12 @@ function picture(screen, width, height) {
     if (event.button !== 0 || state.busy) return;
     box.setPointerCapture(event.pointerId);
     const startY = event.clientY;
-    const startP = percent(control);
+    const startP = percent(control, shown);
     box.onpointermove = (e) => {
       if (moving || Math.abs(e.clientY - startY) > 3) move(toValue(startP + ((startY - e.clientY) / height) * 100));
     };
-    box.onpointerup = box.onpointercancel = () => {
-      box.onpointermove = box.onpointerup = box.onpointercancel = null;
+    box.onpointerup = box.onpointercancel = box.onlostpointercapture = () => {
+      box.onpointermove = box.onpointerup = box.onpointercancel = box.onlostpointercapture = null;
       state.picked = screen.number;
       state.asking = null;
       if (moving) end();
@@ -114,7 +116,7 @@ function picture(screen, width, height) {
   let wheeled = null;
   box.onwheel = (event) => {
     event.preventDefault();
-    if (!moving) wheeled = percent(control);
+    if (!moving) wheeled = percent(control, shown);
     wheeled = clamp(wheeled + (event.deltaY < 0 ? 5 : -5), 0, 100);
     step(toValue(wheeled));
   };
@@ -164,7 +166,8 @@ export function slider(screen, control) {
     paint(value);
     moving.move(value);
   };
-  input.onchange = () => {
+  // blur too: the panel can close in the middle of a drag
+  input.onchange = input.onblur = () => {
     moving?.end();
     moving = null;
   };

@@ -24,7 +24,7 @@ lightChanged(dim);
 function room() {
   const width = innerWidth - SIDE - 56;
   const height = Math.min(innerHeight - 330, 420);
-  return el("div.room", {}, el("div.table"), el("div.glow"), el("h1", {}, "Dimple"), accentPicker(draw),
+  return el("div.room", {}, el("div.table"), el("div.glow"), el("h1", {}, "Dimple"), accentPicker(store.redraw),
     state.screens.length > 0 ? desk(width, height, 30) : el("p.nobody", {}, state.busy ? "Looking for your screens" : "No screen found. Check the cable, then look again."),
     el("div.presets", {}, ...store.presets().filter((p) => p.each.length).map(preset)));
 }
@@ -64,7 +64,7 @@ function settings(screen) {
 let resized = 0;
 addEventListener("resize", () => {
   cancelAnimationFrame(resized);
-  resized = requestAnimationFrame(draw);
+  resized = requestAnimationFrame(store.redraw);
 });
 backend.onOpened(store.refresh);
 startAccent();

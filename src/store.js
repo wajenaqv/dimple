@@ -20,7 +20,9 @@ let gestures = 0;      // sliders being dragged in this window right now
 let touched = 0;       // counts changes, to notice one made during a read
 
 export function start(render) {
-  draw = render;
+  // Drawing makes every slider anew, which would take the one being dragged
+  // from under the pointer. Letting go draws, so nothing is missed.
+  draw = () => gestures === 0 && render();
   backend.onTold((message) => {
     if (message.from === me || gestures > 0) return;
     touched++;
@@ -172,14 +174,19 @@ async function write(screen, control, value, { confirmed = false, batch = null }
 /** One drag of a slider. The monitor follows along: one write at a time, and
     when more values arrive meanwhile only the newest is sent next. Letting go
     is the change that is logged and can be undone. */
+let lastDrag = Promise.resolve();
 export function drag(screen, control) {
-  const from = control.value;
+  // a drag may start before the last one has settled: it waits its turn
+  const ahead = lastDrag;
+  let settled;
+  lastDrag = new Promise((done) => (settled = done));
   let waiting = null;
   let running = null;
   let last = null;
   let ended = false;
   gestures++;
   const pump = async () => {
+    await ahead;
     while (waiting !== null) {
       const next = waiting;
       waiting = null;
@@ -190,23 +197,24 @@ export function drag(screen, control) {
         last = { wanted: next, error: String(error) };
       }
     }
-    running = null;
   };
   return {
-    from,
     move(value) {
       touched++;
       waiting = value;
-      running ??= pump();
+      // Cleared from outside the pump. A pump with nothing new to send can be
+      // over before `running` is set, and `end` would then wait for ever.
+      running ??= pump().finally(() => (running = null));
     },
     async end() {
       if (ended) return;
       ended = true;
       while (running) await running;
       gestures--;
-      if (!last) return draw();
+      if (!last) return settled(), draw();
       if (last.error) say(last.error, true);
-      else settle(screen, control, from, last.wanted, last.result, newBatch());
+      else settle(screen, control, control.value, last.wanted, last.result, newBatch());
+      settled();
       done();
     },
   };
