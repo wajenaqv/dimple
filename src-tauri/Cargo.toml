@@ -1,19 +1,21 @@
 [package]
-name = "nubless"
-version = "0.1.0"
+name = "dimple"
+version = "0.2.0"
 description = "Change a monitor's settings from the desktop, for when its buttons are broken"
 authors = ["Mohammad Wajih"]
 license = "MIT"
 edition = "2024"
 
 [lib]
-# not "nubless": on Windows the library's name must differ from the program's
-name = "nubless_lib"
+# not "dimple": on Windows the library's name must differ from the program's
+name = "dimple_lib"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
-nubless-core = { path = "../core" }
+dimple-core = { path = "../core" }

@@ -1,23 +1,23 @@
-//! nubless-cli: change a monitor's settings from the desktop, for when the buttons
+//! dimple-cli: change a monitor's settings from the desktop, for when the buttons
 //! on the monitor itself are broken. Windows only.
 
-use nubless_core::ddc::{self, Monitor, Value};
-use nubless_core::settings::{self, Setting};
-use nubless_core::Outcome;
+use dimple_core::ddc::{self, Monitor, Value};
+use dimple_core::settings::{self, Setting};
+use dimple_core::Outcome;
 
 const USAGE: &str = "\
-nubless-cli                                 every monitor and its settings
-nubless-cli <monitor>                       one monitor's settings
-nubless-cli <monitor> <setting>             read a setting
-nubless-cli <monitor> <setting> <value>     change it: 40, +5, -5 or a name (6500k, off)
+dimple-cli                                 every monitor and its settings
+dimple-cli <monitor>                       one monitor's settings
+dimple-cli <monitor> <setting>             read a setting
+dimple-cli <monitor> <setting> <value>     change it: 40, +5, -5 or a name (6500k, off)
 
-nubless-cli <monitor> caps                  what the monitor says it supports
-nubless-cli <monitor> scan                  every code that answers, listed or not
-nubless-cli <monitor> raw <code>            read a code by its hex number (DC)
-nubless-cli <monitor> raw <code> <value>    write one
+dimple-cli <monitor> caps                  what the monitor says it supports
+dimple-cli <monitor> scan                  every code that answers, listed or not
+dimple-cli <monitor> raw <code>            read a code by its hex number (DC)
+dimple-cli <monitor> raw <code> <value>    write one
 
 <monitor> is its number or part of its name: 1, samsung, lg.
-Settings differ by monitor; `nubless-cli <monitor>` lists the ones it has.
+Settings differ by monitor; `dimple-cli <monitor>` lists the ones it has.
 Changes that could lock you out (input, power, resets, unlisted codes) need --yes.
 ";
 
@@ -183,7 +183,7 @@ fn change(m: &Monitor, code: u8, setting: Option<&Setting>, text: &str, yes: boo
     let name = label(code, setting);
     let before = m.get(code, 3);
     // Some writes never happen, whatever the flags.
-    if let Some(why) = nubless_core::refusal(m, code, &name, before) {
+    if let Some(why) = dimple_core::refusal(m, code, &name, before) {
         return Err(why);
     }
     if before.is_none() && setting.is_some() {
@@ -210,7 +210,7 @@ fn change(m: &Monitor, code: u8, setting: Option<&Setting>, text: &str, yes: boo
         None => "?".to_string(),
     };
     let wanted = settings::describe(setting, value);
-    match nubless_core::write(m, code, value)? {
+    match dimple_core::write(m, code, value)? {
         Outcome::Kept => println!("{}: {name} {was} -> {wanted}", m.name),
         Outcome::Reports(other) => println!(
             "{}: sent {name} {wanted}, but the monitor reports {}",

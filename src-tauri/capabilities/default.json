@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The Nubless window",
-  "windows": ["main"],
+  "description": "The full window and the quick panel",
+  "windows": ["main", "panel"],
   "permissions": ["core:default"]
 }

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Nubless",
-  "version": "0.1.0",
-  "identifier": "com.wajenaqv.nubless",
+  "productName": "Dimple",
+  "version": "0.2.0",
+  "identifier": "com.wajenaqv.dimple",
   "build": {
     "beforeDevCommand": "bun run dev",
     "devUrl": "http://localhost:5340",
@@ -13,12 +13,28 @@
     "windows": [
       {
         "label": "main",
-        "title": "Nubless",
+        "title": "Dimple",
         "width": 1180,
-        "height": 840,
-        "minWidth": 920,
-        "minHeight": 620,
-        "backgroundColor": "#18201d"
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 640,
+        "visible": false,
+        "theme": "Dark",
+        "backgroundColor": "#151517"
+      },
+      {
+        "label": "panel",
+        "url": "panel.html",
+        "title": "Dimple quick panel",
+        "width": 428,
+        "height": 640,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "resizable": false,
+        "skipTaskbar": true,
+        "alwaysOnTop": true
       }
     ],
     "security": {

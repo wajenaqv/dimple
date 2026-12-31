@@ -1,19 +1,31 @@
-// The two calls the window makes. In the app they go to Rust
+// What the pages ask of the app. Inside it the calls go to Rust
 // (src-tauri/src/lib.rs). Opened in a plain browser (bun run dev), a stand-in
-// answers with sample monitors, so the page can be worked on without the app.
+// answers with sample monitors, so the pages can be worked on without the app.
 import { invoke } from "@tauri-apps/api/core";
+import { emit, listen } from "@tauri-apps/api/event";
 
-const inApp = "__TAURI_INTERNALS__" in window;
+export const inApp = "__TAURI_INTERNALS__" in window;
 
-/** Find the monitors and read their settings. */
-export function screens() {
-  return inApp ? invoke("screens") : standIn.screens();
+/** The monitors and their settings; `fresh` reads them again. */
+export function screens(fresh) {
+  return inApp ? invoke("screens", { fresh }) : standIn.screens();
 }
 
 /** Change one setting; resolves to { value, kept }: what the monitor reports now. */
 export function change(number, name, value, confirmed) {
   return inApp ? invoke("change", { number, name, value, confirmed }) : standIn.change(number, name, value, confirmed);
 }
+
+export const openFull = () => (inApp ? invoke("open_full") : window.open("/index.html"));
+export const closePanel = () => inApp && invoke("close_panel");
+export const fitPanel = (height) => inApp && invoke("fit_panel", { height });
+/** Runs each time this window is brought up. */
+export const onOpened = (run) => inApp && listen("opened", run);
+
+// The two windows tell each other what changed.
+const channel = inApp ? null : new BroadcastChannel("dimple");
+export const tell = (message) => (inApp ? emit("sync", message) : channel.postMessage(message));
+export const onTold = (run) => (inApp ? listen("sync", (event) => run(event.payload)) : (channel.onmessage = (event) => run(event.data)));
 
 const number = (name, title, group, value, max, hint = "") => ({ name, title, group, hint, value, max, choices: [], caution: null, unproven: false });
 const choice = (name, title, group, value, names, extra = {}) => ({

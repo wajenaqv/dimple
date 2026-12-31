@@ -4,5 +4,6 @@ import { defineConfig } from "vite";
 export default defineConfig({
   clearScreen: false,
   server: { port: 5340, strictPort: true },
-  build: { target: "es2022" },
+  // two pages: the full window and the quick panel
+  build: { target: "es2022", rolldownOptions: { input: ["index.html", "panel.html"] } },
 });

@@ -1,7 +1,7 @@
 {
-  "name": "nubless",
+  "name": "dimple",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,7 @@
     "vite": "^8"
   },
   "dependencies": {
+    "@fontsource-variable/outfit": "^6.0.1",
     "@tauri-apps/api": "^2"
   }
 }

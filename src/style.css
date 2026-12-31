@@ -1,95 +1,122 @@
-/* Nubless's look: a settings sheet with the monitor's replies at the bottom
-   ("B, the sheet" on "ledger" paper, typeset, picked from
-   docs/ideas/dear-monitor-mockup.html). Serif type, thin rules,
-   no boxes, one brass for numbers and marks. Colours live in this block only. */
+/* Dimple's look: "the desk", in yellow and black. The screens are the controls,
+   lit yellow from the bottom up. The full app stands them in a dark room that
+   they light. Colours live in this block only. */
 :root {
-  --bg: #18201d;
-  --panel: #1f2925;
-  --line: #3a4a43;
-  --fg: #e8ece4;
-  --dim: #93a199;
-  --mark: #d9b65c;
-  --warn: #ff9478;
-  --font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --ink: #f6f5f1;
+  --soft: #aeacb5;
+  --off: #8a8893;
+  --line: #34343a;
+  --panel: #28282d;
+  --paper: #151517;
+  --glass: #000000;
+  --rim: #46464e;
+  --light: #ffcf3f;
+  --on-light: #151517;
+  --warn: #ff9b80;
+  --warn-paper: #40231b;
+  --wall: #1f1f23;
+  --table: #0c0c0d;
+  --focus: #ffffff;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); display: flex; flex-direction: column; user-select: none; cursor: default; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-button:focus-visible { outline: 1px dashed var(--fg); outline-offset: 3px; }
+body { font: 16px/1.4 "Outfit Variable", "Segoe UI", sans-serif; color: var(--ink); user-select: none; cursor: default; overflow: hidden; }
+h1, p { margin: 0; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+button:disabled { cursor: default; }
+.link { font-weight: 600; min-height: 32px; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+.link:hover:enabled { text-decoration-color: currentColor; }
+.link:disabled { color: var(--off); }
 
-header { display: flex; align-items: center; gap: 20px; height: 54px; padding: 0 22px; border-bottom: 2px solid var(--fg); flex: none; }
-.logo { font-size: 26px; font-style: italic; font-weight: 700; }
-.status { color: var(--dim); font-size: 15px; font-style: italic; flex: 1; }
-.link { color: var(--dim); font-size: 15px; font-style: italic; border-bottom: 1px solid var(--line); }
-.link:hover { color: var(--fg); border-color: var(--fg); }
+/* ---- a screen ---- */
+.desk { display: flex; justify-content: center; align-items: flex-end; }
+.screen { display: flex; flex-direction: column; align-items: center; }
+.glass { position: relative; border-radius: 10px; background: var(--glass); box-shadow: 0 0 0 2px var(--rim); overflow: hidden; cursor: ns-resize; touch-action: none; }
+.glass.dark { cursor: pointer; }
+.level { position: absolute; left: .37em; bottom: .24em; font-size: 38px; font-weight: 600; line-height: 1; color: #fff; }
+.lit { position: absolute; inset: auto 0 0; background: var(--light); overflow: hidden; }
+.lit .level { color: var(--on-light); }
+.glass input { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.glass:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.silent { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; text-align: center; color: #c9c7d2; font-size: 15px; }
+.cover { position: absolute; inset: 0; }
+.neck { width: 26px; height: 11px; background: var(--rim); }
+.foot { width: 68px; height: 5px; border-radius: 3px; background: var(--rim); }
 
-.app { display: flex; flex: 1; min-height: 0; }
-nav { width: 320px; flex: none; padding: 22px; border-right: 1px solid var(--line); overflow: auto; }
-h2 { margin: 0 0 12px; font-size: 15px; font-weight: 400; color: var(--dim); font-variant: small-caps; letter-spacing: .12em; }
-
-/* the screens, drawn where they stand on the desk */
-.desk { position: relative; margin-bottom: 18px; }
-.screen { position: absolute; border: 1.5px solid var(--dim); background: var(--bg); color: var(--dim); font-size: 20px; font-weight: 700; display: grid; place-items: center; }
-.screen[aria-pressed="true"] { border-color: var(--fg); color: var(--fg); }
-/* lit by the monitor's brightness */
-.screen .lit { position: absolute; inset: 3px; background: var(--fg); pointer-events: none; }
-.screen span { position: relative; }
-
-.mon { display: block; width: 100%; text-align: left; padding: 12px 14px 12px 12px; border-top: 1px solid var(--line); }
-.mon b { display: block; font-size: 17px; }
-.mon small { color: var(--dim); font-size: 14px; }
-.mon[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--mark); }
-
-main { flex: 1; min-width: 0; overflow: auto; padding: 22px 30px 30px; }
-main h1 { margin: 0; font-size: 30px; font-weight: 400; }
-main .sub { color: var(--dim); font-size: 15px; margin: 2px 0 22px; }
-main .empty { max-width: 560px; color: var(--dim); }
-section { max-width: 780px; margin-bottom: 18px; padding: 12px 0 6px; border-top: 1px solid var(--fg); }
-
-.row { display: grid; grid-template-columns: 170px 1fr 52px; gap: 14px; align-items: center; min-height: 46px; margin-bottom: 8px; }
-.row.wide { grid-template-columns: 170px 1fr; align-items: start; }
-.row label small { display: block; color: var(--dim); font-size: 13px; line-height: 1.25; }
-.row label small.caution { color: var(--warn); }
-.row output { text-align: right; font-size: 22px; color: var(--mark); font-variant-numeric: tabular-nums; }
-
-/* a slider: the real control is an invisible range input over the drawing.
-   --p is its value as a share, 0 to 1, set by the script. */
-.track { position: relative; height: 34px; display: flex; align-items: center; }
+/* ---- settings ---- */
+.tabs { display: flex; }
+.tab { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 6px; border-bottom: 3px solid var(--line); color: var(--soft); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab[aria-pressed="true"] { border-color: var(--light); color: var(--ink); }
+.row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 36px; gap: 14px; align-items: center; min-height: 40px; }
+.row.wide { grid-template-columns: 104px minmax(0, 1fr); align-items: start; padding: 6px 0; }
+.row.wide > span { padding-top: 7px; }
+.row output { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 36px; display: flex; align-items: center; }
 .track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.track:focus-within { outline: 1px dashed var(--fg); outline-offset: 3px; }
-.bar { position: relative; flex: 1; height: 2px; background: var(--line); }
-.bar i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 100%); background: var(--fg); }
-.bar b { position: absolute; top: 50%; left: calc(var(--p) * 100%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--fg); }
+.track:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 0; border-radius: 6px; }
+.bar { flex: 1; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; pointer-events: none; }
+.bar i { display: block; height: 100%; background: var(--light); }
+.is-red .bar i { background: #f0525e; }
+.is-green .bar i { background: #43b56d; }
+.is-blue .bar i { background: #5b82ff; }
+.locked { color: var(--soft); font-size: 14px; }
+.locked .link { color: var(--ink); min-height: 24px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 38px; padding: 0 14px; border-radius: 12px; background: var(--panel); font-weight: 500; }
+.chip:hover:enabled { background: var(--line); }
+.chip[aria-pressed="true"], .chip[aria-pressed="true"]:hover { background: var(--light); color: var(--on-light); }
+.note { padding: 14px 16px; border-radius: 16px; background: var(--panel); }
+.note p { margin: 4px 0; color: var(--soft); }
+.note .link { min-height: 28px; }
+.ask { padding: 16px; border-radius: 16px; background: var(--warn-paper); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.pair button { min-height: 44px; border-radius: 12px; font-weight: 500; }
+.dark:is(button) { background: var(--light); color: var(--on-light); }
+.edged { border: 2px solid var(--ink); }
+.wrong { color: var(--warn); }
 
-/* choices: words, the picked one in italics over a coral rule */
-.opts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
-.opt { padding: 6px 2px; margin-right: 14px; color: var(--dim); border-bottom: 2px solid transparent; }
-.opt:hover { color: var(--fg); border-color: var(--line); }
-.opt[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--mark); font-style: italic; }
-.opts.busy { opacity: .5; pointer-events: none; }
+/* ---- the quick panel: a card with room around it for its shadow. The
+   padding and width match PANEL_WIDTH in src-tauri/src/lib.rs. ---- */
+.panel { background: transparent; padding: 16px; }
+.card { display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 20px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+.panel header { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.panel h1 { font-size: 20px; font-weight: 600; }
+.panel .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.panel .presets .chip, .open { min-height: 44px; }
+.panel section { display: flex; flex-direction: column; gap: 6px; }
+.panel .tabs { margin-bottom: 4px; }
+.panel .row { grid-template-columns: 84px minmax(0, 1fr) 34px; }
+.panel .wrong { font-size: 15px; }
 
-/* asking before a change that could lock you out */
-.ask { margin: 4px 0 12px; padding: 12px 14px; border: 1px solid var(--warn); color: var(--warn); font-size: 16px; }
-.ask div { margin-top: 10px; display: flex; gap: 10px; }
-
-/* a setting the monitor won't take over the cable: shown, not changeable */
-.row.fixed .opts, .row.fixed .track, .row.fixed output { opacity: .45; }
-.row.fixed .opt, .row.fixed .track input { cursor: default; pointer-events: none; }
-.row label .again { display: inline-block; margin-top: 2px; font-size: 13px; font-style: italic; color: var(--dim); border-bottom: 1px solid var(--line); }
-.row label .again:hover { color: var(--fg); border-color: var(--fg); }
-.btn { padding: 8px 16px; border: 1px solid currentColor; font-weight: 700; }
-.btn:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.ask .btn:hover { background: var(--warn); color: var(--bg); border-color: var(--warn); }
-.btn[disabled] { opacity: .35; pointer-events: none; }
-
-footer { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 8px 22px; border-top: 1px solid var(--line); background: var(--panel); flex: none; font-size: 15px; }
-/* what the last change did, with the monitor's name after it */
-footer .what { flex: 1; min-width: 0; color: var(--dim); font-size: 16px; }
-footer .what.said { color: var(--fg); }
-footer .what.wrong { color: var(--warn); }
-footer .what cite { font-style: normal; font-size: 14px; color: var(--dim); margin-left: 8px; }
-
-/* scrollbars in the sheet's own greys */
-* { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
+/* ---- the full app ---- */
+.full { display: grid; grid-template-columns: minmax(0, 1fr) 430px; background: var(--paper); }
+.room { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: var(--wall); }
+.table { position: absolute; inset: auto 0 0; height: 190px; background: var(--table); }
+/* what the screens throw on the wall */
+.glow { position: absolute; inset: 0 0 190px; background: var(--light); opacity: var(--glow, 0); }
+.room h1 { position: absolute; left: 28px; top: 22px; font-size: 24px; font-weight: 600; }
+.nobody { position: relative; margin: 0 28px 160px; text-align: center; font-size: 20px; }
+.room .desk { position: relative; }
+.room .glass { border-radius: 14px; box-shadow: 0 0 0 4px var(--rim); }
+.room .glass.on { box-shadow: 0 0 0 4px var(--ink); }
+.room .level { font-size: 64px; }
+.room .silent { font-size: 18px; }
+.room .neck { width: 44px; height: 30px; }
+.room .foot { width: 124px; height: 9px; border-radius: 5px; }
+.room .presets { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-height: 82px; margin: 58px 28px 28px; }
+.preset { position: relative; border-radius: 16px; background: var(--panel); }
+.preset.on { background: var(--light); color: var(--on-light); }
+.go { width: 100%; height: 100%; padding: 12px 18px; border-radius: 16px; text-align: left; display: flex; flex-direction: column; }
+.go b { font-size: 20px; font-weight: 600; }
+.go span { font-size: 15px; }
+.preset .link { position: absolute; right: 16px; top: 9px; font-size: 15px; color: var(--soft); }
+.side { display: flex; flex-direction: column; min-height: 0; }
+.scroll { flex: 1; min-height: 0; overflow: auto; padding: 12px 28px 24px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; }
+.side .tab { font-size: 17px; min-height: 48px; }
+.rows { display: flex; flex-direction: column; gap: 2px; }
+.side footer { min-height: 72px; padding: 10px 28px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; }
+.said { flex: 1 0 100%; color: var(--soft); }
+.said.wrong { color: var(--warn); }
