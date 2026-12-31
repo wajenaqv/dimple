@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Dimple: a lit button with a dent in the middle, where the nub was. -->
-  <circle cx="256" cy="256" r="244" fill="#ffcf3f"/>
-  <circle cx="256" cy="256" r="118" fill="#16161a"/>
-  <path d="M256 374a118 118 0 0 0 111-78 128 128 0 0 1-222 0 118 118 0 0 0 111 78z" fill="#8a6a10"/>
+  <!-- Dimple: a lit button with a dent pressed into it, where the nub was.
+       The light comes from above, so the dent's upper edge is in shadow. -->
+  <defs><clipPath id="dent"><circle cx="256" cy="256" r="112"/></clipPath></defs>
+  <rect width="512" height="512" rx="112" fill="#151517"/>
+  <circle cx="256" cy="256" r="212" fill="#ffcf3f"/>
+  <circle cx="256" cy="256" r="112" fill="#151517"/>
+  <circle cx="256" cy="318" r="112" fill="#e0a21a" clip-path="url(#dent)"/>
 </svg>

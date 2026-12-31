@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- The picture for links to Dimple, 1280 × 640. Open it from the project
+     folder's dev server (bun run dev) and save it as assets/social.png. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Dimple social image</title>
+<style>
+@font-face { font-family: Outfit; src: url("../node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2"); font-weight: 100 900; }
+* { margin: 0; box-sizing: border-box; }
+body { width: 1280px; height: 640px; overflow: hidden; position: relative; background: #1f1f23; color: #f6f5f1; font-family: Outfit, sans-serif; }
+.table { position: absolute; inset: auto 0 0; height: 118px; background: #0c0c0d; }
+.words { position: absolute; left: 72px; top: 84px; width: 480px; }
+.words img { width: 104px; display: block; margin-bottom: 26px; }
+h1 { font-size: 112px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+p { margin-top: 22px; font-size: 36px; line-height: 1.25; }
+.desk { position: absolute; right: 60px; bottom: 84px; display: flex; align-items: flex-end; gap: 30px; }
+.screen { display: flex; flex-direction: column; align-items: center; }
+.glass { position: relative; border-radius: 18px; background: #000; box-shadow: 0 0 0 5px #46464e; overflow: hidden; }
+.lit { position: absolute; inset: auto 0 0; background: #ffcf3f; }
+.glass b { position: absolute; left: 24px; bottom: 16px; font-size: 84px; font-weight: 600; line-height: 1; color: #151517; }
+.neck { width: 48px; height: 38px; background: #46464e; }
+.foot { width: 136px; height: 11px; border-radius: 6px; background: #46464e; }
+</style>
+<div class="table"></div>
+<div class="words"><img src="icon.svg" alt=""><h1>Dimple</h1><p>Your monitor’s settings from the desktop, for when its buttons break.</p></div>
+<div class="desk">
+  <div class="screen"><div class="glass" style="width:400px;height:225px"><div class="lit" style="height:60%"></div><b>60</b></div><div class="neck"></div><div class="foot"></div></div>
+  <div class="screen"><div class="glass" style="width:196px;height:348px"><div class="lit" style="height:75%"></div><b>75</b></div><div class="neck"></div><div class="foot"></div></div>
+</div>
+</html>

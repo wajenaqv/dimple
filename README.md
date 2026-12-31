@@ -1,5 +1,7 @@
 # Dimple
 
+<img src="assets/social.png" alt="Dimple: two screens on a desk, lit yellow to their brightness" width="100%">
+
 Change your monitor's settings from the desktop, for when the buttons on the monitor are broken. Windows only.
 
 ## Why
@@ -14,7 +16,7 @@ So: Dimple, after the dent a lost nub leaves behind. (It was called Nubless up t
 
 Windows 10 or 11 only.
 
-1. Download `Dimple_<version>_x64-setup.exe` from the [latest release](https://github.com/wajenaqv/nubless/releases/latest).
+1. Download `Dimple_<version>_x64-setup.exe` from the [latest release](https://github.com/wajenaqv/dimple/releases/latest).
 2. Run it. It installs for your user only, with no admin rights needed, and adds Dimple to the Start menu.
 
 The installer isn't code-signed, so Windows SmartScreen will say "Windows protected your PC". Click **More info**, then **Run anyway**. To remove Dimple, uninstall it from Windows' Installed apps like any other.
@@ -30,6 +32,8 @@ It talks to the monitor through Windows' own `dxva2.dll`. There are two programs
 
 ## The quick panel
 
+<img src="assets/panel.png" alt="The quick panel: two screens, three presets and sliders" width="428">
+
 Click the Dimple icon by the clock. Windows 11 puts new icons behind the **^** arrow; drag it out next to the volume icon to keep it in sight.
 
 - Drag a picture of a screen up or down to change its brightness, or roll the wheel over it. A plain click only picks it.
@@ -40,6 +44,8 @@ Click the Dimple icon by the clock. Windows 11 puts new icons behind the **^** a
 Right-click the icon to open the full app, start Dimple with Windows, or quit. Closing the full app leaves the icon running.
 
 ## The full app
+
+<img src="assets/full.png" alt="The full app: the desk on the left, the Samsung's settings on the right" width="100%">
 
 - Every setting the picked screen has. Changes show in the panel too, and undo is shared between them.
 - "Save" on Day, Evening or Night keeps the brightness your screens have now.
