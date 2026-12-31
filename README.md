@@ -30,6 +30,8 @@ So: Dimple, after the dent a lost nub leaves behind. It was called Nubless up to
 
 Windows 10 or 11, 64-bit.
 
+> The first release under the new name isn't out yet. Until it is, the latest release is still Nubless 0.1.0, with the old look and no quick panel.
+
 1. Download `Dimple_<version>_x64-setup.exe` from the [latest release](https://github.com/wajenaqv/dimple/releases/latest).
 2. Run it. It installs for your user only, with no admin rights needed, and adds Dimple to the Start menu.
 
