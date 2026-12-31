@@ -2,7 +2,10 @@
 //! reading and writing their settings, and the rules about what not to write.
 
 pub mod ddc;
+pub mod desk;
+pub mod presets;
 pub mod settings;
+pub mod turn;
 
 use ddc::{Monitor, Value};
 use std::thread::sleep;

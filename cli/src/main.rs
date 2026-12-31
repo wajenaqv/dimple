@@ -30,6 +30,7 @@ fn main() {
         return;
     }
 
+    let _turn = dimple_core::turn::Turn::take();
     let monitors = ddc::all();
     let result = if monitors.is_empty() {
         Err("No monitor found.".to_string())

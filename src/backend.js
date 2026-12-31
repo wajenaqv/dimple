@@ -16,6 +16,10 @@ export function change(number, name, value, confirmed) {
   return inApp ? invoke("change", { number, name, value, confirmed }) : standIn.change(number, name, value, confirmed);
 }
 
+/** The brightnesses kept for the presets, { Day: { SAM75CB: 80 } }; saving one gives them all back. */
+export const savedPresets = () => (inApp ? invoke("saved_presets") : standIn.savedPresets());
+export const savePreset = (name, levels) => (inApp ? invoke("save_preset", { name, levels }) : standIn.savePreset(name, levels));
+
 export const openFull = () => (inApp ? invoke("open_full") : window.open("/index.html"));
 export const closePanel = () => inApp && invoke("close_panel");
 export const fitPanel = (height) => inApp && invoke("fit_panel", { height });
@@ -74,7 +78,15 @@ const sample = [
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
+const kept = () => JSON.parse(localStorage.getItem("stand-in:presets") ?? "{}");
 const standIn = {
+  savedPresets: async () => kept(),
+  async savePreset(name, levels) {
+    const all = kept();
+    all[name] = { ...all[name], ...levels };
+    localStorage.setItem("stand-in:presets", JSON.stringify(all));
+    return all;
+  },
   async screens() {
     await wait(300);
     return structuredClone(sample);

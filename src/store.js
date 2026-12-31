@@ -12,6 +12,7 @@ export const state = {
   changes: [],         // { batch, number, name, title, screen, from, to } since the app started
   said: { text: "", wrong: false },
   asking: null,        // { name, value }: a cautioned change waiting for a yes
+  saved: {},           // the brightnesses kept for Day, Evening and Night: by preset, then model id
   busy: false,         // reading, or putting things back
 };
 
@@ -26,17 +27,16 @@ export function start(render) {
   backend.onTold((message) => {
     if (message.from === me || gestures > 0) return;
     touched++;
-    Object.assign(state, { screens: message.screens, changes: message.changes, said: message.said });
+    Object.assign(state, { screens: message.screens, changes: message.changes, said: message.said, saved: message.saved });
     keepPick();
     draw();
   });
-  // the other window saved a preset
-  addEventListener("storage", () => gestures === 0 && draw());
+  lookPresets().then(draw);
   read(false);
 }
 
 export const redraw = () => draw();
-const share = () => backend.tell({ from: me, screens: state.screens, changes: state.changes, said: state.said });
+const share = () => backend.tell({ from: me, screens: state.screens, changes: state.changes, said: state.said, saved: state.saved });
 function done() {
   share();
   draw();
@@ -280,14 +280,24 @@ export const status = () => (state.busy && state.screens.length === 0 ? "Looking
 /* ---- presets: a brightness for each screen ---- */
 
 const PRESETS = { Day: 90, Evening: 60, Night: 20 };
-const saved = () => JSON.parse(localStorage.getItem("dimple:presets") ?? "{}");
+/** They're in a file, which other apps on this PC (Sidelight) read too. Up to
+    0.3.1 they were kept here in the page: those move to the file once. */
+async function lookPresets() {
+  try {
+    state.saved = await backend.savedPresets();
+    const old = JSON.parse(localStorage.getItem("dimple:presets") ?? "{}");
+    for (const [name, levels] of Object.entries(old)) if (name in PRESETS && !state.saved[name]) state.saved = await backend.savePreset(name, levels);
+    localStorage.removeItem("dimple:presets");
+  } catch (error) {
+    say(String(error), true);
+  }
+}
 const bright = () => state.screens.flatMap((s) => (control(s, "brightness") ? [{ screen: s, control: control(s, "brightness") }] : []));
 
 export function presets() {
-  const mine = saved();
   return Object.entries(PRESETS).map(([name, usual]) => {
     const each = bright().map(({ screen, control }) => {
-      const level = mine[name]?.[screen.id] ?? usual;
+      const level = state.saved[name]?.[screen.id] ?? usual;
       return { screen, control, level, value: Math.round((level / 100) * control.max) };
     });
     return { name, each, on: each.length > 0 && each.every((e) => e.control.value === e.value) };
@@ -305,10 +315,12 @@ export async function apply(preset) {
   done();
 }
 /** Make a preset out of how bright the screens are now. */
-export function save(preset) {
-  const mine = saved();
-  mine[preset.name] = { ...mine[preset.name], ...Object.fromEntries(bright().map(({ screen, control }) => [screen.id, percent(control)])) };
-  localStorage.setItem("dimple:presets", JSON.stringify(mine));
-  say(`${preset.name} saved`);
+export async function save(preset) {
+  try {
+    state.saved = await backend.savePreset(preset.name, Object.fromEntries(bright().map(({ screen, control }) => [screen.id, percent(control)])));
+    say(`${preset.name} saved`);
+  } catch (error) {
+    say(String(error), true);
+  }
   done();
 }

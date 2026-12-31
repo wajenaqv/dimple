@@ -5,4 +5,7 @@ edition = "2024"
 description = "Find monitors and change their settings over DDC/CI"
 license = "MIT"
 
-# No dependencies: the few Windows functions it needs are declared by hand in src/ddc.rs.
+# Nothing is needed: the few Windows functions are declared by hand in src/ddc.rs.
+# An app that hands the screens to a web page turns on "serde".
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }

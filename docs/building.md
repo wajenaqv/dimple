@@ -18,9 +18,13 @@ The pictures in the README come from those sample monitors, and `assets/social.p
 ## Layout
 
 ```
-core/        finding monitors, reading and writing codes, the rules (no dependencies)
+core/        finding monitors, reading and writing codes, the rules (no dependencies).
+             Sidelight (another app) is built on it too
   src/ddc.rs       the Windows calls
   src/settings.rs  names for the codes, per model; the capabilities reader
+  src/desk.rs      the monitors with their settings, read and changed with care
+  src/presets.rs   Day, Evening and Night, in %APPDATA%\com.wajenaqv.dimple\presets.txt
+  src/turn.rs      one program talks to the monitors at a time
   src/lib.rs       what must never be written; write and read back
 cli/         dimple-cli.exe
 src-tauri/   dimple.exe: the tray icon, the panel's place, and the commands the pages call

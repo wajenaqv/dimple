@@ -700,7 +700,6 @@ name = "dimple"
 version = "0.3.1"
 dependencies = [
  "dimple-core",
- "serde",
  "tauri",
  "tauri-build",
  "tauri-plugin-autostart",
@@ -717,6 +716,9 @@ dependencies = [
 [[package]]
 name = "dimple-core"
 version = "0.3.1"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "dirs"
