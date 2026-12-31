@@ -697,7 +697,7 @@ dependencies = [
 
 [[package]]
 name = "dimple"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "dimple-core",
  "serde",
@@ -709,14 +709,14 @@ dependencies = [
 
 [[package]]
 name = "dimple-cli"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "dimple-core",
 ]
 
 [[package]]
 name = "dimple-core"
-version = "0.3.1"
+version = "0.4.0"
 
 [[package]]
 name = "dirs"

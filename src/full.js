@@ -5,13 +5,24 @@ import "./style.css";
 import * as backend from "./backend.js";
 import { accentPicker, startAccent } from "./accent.js";
 import * as store from "./store.js";
-import { ask, averageLight, chips, desk, el, lightChanged, paint, silence, slider, tabs } from "./parts.js";
+import { ask, averageLight, desk, el, lightChanged, options, paint, silence, slider, tabs } from "./parts.js";
 const { state } = store;
 
 const SIDE = 430;     // the settings column, as in style.css
 
+// What belongs together, in the order it is shown. A setting's group comes
+// from core/src/settings.rs.
+const TOGETHER = [["picture", "picture mode"], ["colour", "comfort"], ["sound"], ["input", "power"]];
+
+let asked = null;
 function draw() {
   paint(room(), side());
+  // a new question may be below what is showing
+  if (state.asking && state.asking !== asked) {
+    document.querySelector(".ask")?.scrollIntoView({ block: "nearest" });
+    document.querySelector('[data-key="ask-no"]')?.focus({ preventScroll: true });
+  }
+  asked = state.asking;
   dim();
 }
 
@@ -49,12 +60,12 @@ function settings(screen) {
   if (!store.answers(screen)) return [silence(screen)];
   const reach = screen.controls.filter((c) => !store.refused(screen, c));
   const out = screen.controls.filter((c) => store.refused(screen, c));
-  const list = [...reach.filter((c) => !store.isChoice(c)), ...reach.filter(store.isChoice)];
+  const groups = [...TOGETHER.map((names) => reach.filter((c) => names.includes(c.group))), reach.filter((c) => !TOGETHER.flat().includes(c.group))];
   return [
-    el("div.rows", {}, ...list.flatMap((c) => [
-      (store.isChoice(c) ? chips : slider)(screen, c),
+    ...groups.filter((list) => list.length).map((list) => el("div.rows", {}, ...list.flatMap((c) => [
+      (store.isChoice(c) ? options : slider)(screen, c),
       ...(state.asking?.name === c.name ? [ask(screen, c)] : []),
-    ])),
+    ]))),
     out.length > 0 && el("div.note", {}, el("b", {}, "Only the monitor's own menu can change"),
       el("p", {}, store.cap(out.map((c) => c.title).join(", ")) + "."),
       el("button.link", { onclick: () => store.forgive(screen) }, "Try them again")),

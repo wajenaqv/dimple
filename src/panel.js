@@ -5,7 +5,7 @@ import "./style.css";
 import * as backend from "./backend.js";
 import { startAccent } from "./accent.js";
 import * as store from "./store.js";
-import { chips, desk, el, paint, silence, slider, tabs } from "./parts.js";
+import { desk, el, options, paint, silence, slider, tabs } from "./parts.js";
 const { state } = store;
 
 const AT_HAND = ["contrast", "sharpness", "volume"];
@@ -29,7 +29,7 @@ function draw() {
 
 function rows(screen) {
   const found = AT_HAND.map((name) => store.control(screen, name)).filter((c) => c && !store.refused(screen, c));
-  return found.map((c) => (store.isChoice(c) ? chips : slider)(screen, c));
+  return found.map((c) => (store.isChoice(c) ? options : slider)(screen, c));
 }
 
 addEventListener("keydown", (event) => event.key === "Escape" && backend.closePanel());

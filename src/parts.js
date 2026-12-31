@@ -52,6 +52,7 @@ function picture(screen, width, height) {
   const box = el("div.glass" + (on ? ".on" : "") + (control ? "" : ".dark"));
   box.style.cssText = `width:${width}px;height:${height}px`;
   const stand = [el("div.neck"), el("div.foot")];
+  stand[1].style.maxWidth = Math.round(width * 0.7) + "px"; // never wider than a small screen
   const whole = el("div.screen", {}, box, ...stand);
 
   if (!control) {
@@ -174,13 +175,25 @@ export function slider(screen, control) {
   return el(`div.row.is-${control.name}`, { title: control.hint }, el("span", {}, title), el("span.track", {}, input, bar), out);
 }
 
-export function chips(screen, control) {
-  return el("div.row.wide", { title: control.hint }, el("span", {}, cap(control.title)),
-    el("div.chips", {}, ...control.choices.map((option) =>
-      keyed(el("button.chip", {
-        "aria-pressed": option.value === control.value, disabled: state.busy, onclick: () => store.choose(screen, control, option.value),
-      }, store.pretty(option.name)), `${control.name}-${option.value}`)),
-      !store.known(control) && el("span.unknown", {}, "The monitor doesn't say clearly which one is on.")));
+/** A setting with named options, always one line: a few short ones side by
+    side, more of them (or ones that ask first) in a list that opens. */
+export function options(screen, control) {
+  const title = cap(control.title);
+  const names = control.choices.map((option) => store.pretty(option.name));
+  const few = names.length <= 3 && names.join("").length <= 16 && !control.caution && store.known(control);
+  return el("div.row.pick", { title: control.hint }, el("span", {}, title), (few ? segments : list)(screen, control, title, names));
+}
+function segments(screen, control, title, names) {
+  return el("div.segments", { role: "group", "aria-label": title }, ...control.choices.map((option, i) =>
+    keyed(el("button", {
+      "aria-pressed": option.value === control.value, disabled: state.busy, onclick: () => store.choose(screen, control, option.value),
+    }, names[i]), `${control.name}-${option.value}`)));
+}
+function list(screen, control, title, names) {
+  const select = el("select", { "aria-label": title, disabled: state.busy, onchange: () => store.choose(screen, control, Number(select.value)) },
+    !store.known(control) && el("option", { value: "", selected: true, disabled: true, hidden: true }, "Not reported"),
+    ...control.choices.map((option, i) => el("option", { value: option.value, selected: option.value === control.value }, names[i])));
+  return keyed(select, `row-${control.name}`);
 }
 
 export function ask(screen, control) {
