@@ -176,7 +176,8 @@ export function chips(screen, control) {
     el("div.chips", {}, ...control.choices.map((option) =>
       keyed(el("button.chip", {
         "aria-pressed": option.value === control.value, disabled: state.busy, onclick: () => store.choose(screen, control, option.value),
-      }, store.pretty(option.name)), `${control.name}-${option.value}`))));
+      }, store.pretty(option.name)), `${control.name}-${option.value}`)),
+      !store.known(control) && el("span.unknown", {}, "The monitor doesn't say clearly which one is on.")));
 }
 
 export function ask(screen, control) {

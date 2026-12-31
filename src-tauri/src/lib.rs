@@ -105,21 +105,24 @@ fn read_screens(desk: &mut Desk) -> Vec<Screen> {
 
         let controls = read
             .into_iter()
-            .map(|(s, v)| {
+            .filter_map(|(s, v)| {
                 let is_choice = !s.choices.is_empty();
                 // A choice's value is its low byte; some monitors put more above it.
                 let value = if is_choice { v.current & 0xFF } else { v.current };
-                Control {
+                if made_up(s, listed, value) {
+                    return None;
+                }
+                Some(Control {
                     name: s.name,
                     title: s.title,
                     group: s.group,
                     hint: s.hint,
                     value,
                     max: if is_choice { 0 } else { v.max },
-                    choices: choices_for(s, listed, value),
+                    choices: choices_for(s, listed),
                     caution: settings::risk(&m.id, s.code),
                     unproven: s.unproven,
-                }
+                })
             })
             .collect();
 
@@ -138,27 +141,29 @@ fn read_screens(desk: &mut Desk) -> Vec<Screen> {
 }
 
 /// A setting's choices: the ones the monitor itself lists when it lists any,
-/// else every one in the table. The current value is always among them.
-fn choices_for(setting: &Setting, listed: Option<&Vec<Listed>>, current: u32) -> Vec<Choice> {
-    if setting.choices.is_empty() {
-        return Vec::new();
-    }
-    let own: Vec<u32> = listed
-        .and_then(|list| list.iter().find(|l| l.code == setting.code))
-        .map(|l| l.values.iter().map(|v| *v as u32).collect())
-        .unwrap_or_default();
-    let mut values: Vec<u32> = if own.is_empty() {
-        setting.choices.iter().map(|(value, _)| *value).collect()
-    } else {
-        own
+/// else every one in the table. Only values with a name: a bare number tells
+/// nobody anything, and `change` would refuse it anyway.
+fn choices_for(setting: &Setting, listed: Option<&Vec<Listed>>) -> Vec<Choice> {
+    let own = listed.and_then(|list| list.iter().find(|l| l.code == setting.code)).map(|l| &l.values);
+    let named = |only_own: bool| -> Vec<Choice> {
+        setting
+            .choices
+            .iter()
+            .filter(|(value, _)| !only_own || own.is_some_and(|own| own.iter().any(|v| *v as u32 == *value)))
+            .map(|(value, name)| Choice { value: *value, name: name.to_string() })
+            .collect()
     };
-    if !values.contains(&current) {
-        values.push(current);
-    }
-    values
-        .into_iter()
-        .map(|value| Choice { value, name: settings::describe(Some(setting), value) })
-        .collect()
+    let mine = named(true);
+    if mine.is_empty() { named(false) } else { mine }
+}
+
+/// Some monitors answer for settings they don't have, with a number that means
+/// nothing. True when a choice's value has no name and the monitor's own list
+/// leaves the setting out.
+fn made_up(setting: &Setting, listed: Option<&Vec<Listed>>, value: u32) -> bool {
+    !setting.choices.is_empty()
+        && !setting.choices.iter().any(|(v, _)| *v == value)
+        && listed.is_some_and(|list| !list.is_empty() && !list.iter().any(|l| l.code == setting.code))
 }
 
 /// Change one setting on one monitor, then say what the monitor reports.
@@ -385,6 +390,22 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn numbers_without_a_name_are_not_choices() {
+        let (input, power) = (settings::by_name(settings::SETTINGS, "input").unwrap(), settings::by_name(settings::SETTINGS, "power").unwrap());
+        let listed = settings::listed("vcp(10 60(0F 11 09))");
+        let names: Vec<String> = choices_for(input, Some(&listed)).into_iter().map(|c| c.name).collect();
+        assert_eq!(names, ["dp1", "hdmi1"]);
+        // power isn't on this monitor's list and 9 is no power state: leave it out
+        assert!(made_up(power, Some(&listed), 9));
+        // a value with a name, a listed setting or no list at all: keep it
+        assert!(!made_up(power, Some(&listed), 1));
+        assert!(!made_up(input, Some(&listed), 9));
+        assert!(!made_up(power, None, 9));
+        assert!(!made_up(power, Some(&Vec::new()), 9));
+        assert_eq!(choices_for(power, None).len(), 5);
+    }
 
     /// Reads this PC's real monitors and prints what the window would get.
     /// It changes nothing. Run it with:

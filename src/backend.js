@@ -38,7 +38,7 @@ const sample = [
   {
     number: 1, name: "Samsung Odyssey G60SD", id: "SAM75CB", x: 0, y: 0, width: 2560, height: 1440,
     controls: [
-      number("brightness", "brightness", "picture", 50, 50),
+      number("brightness", "brightness", "picture", 30, 50),
       number("contrast", "contrast", "picture", 50, 50),
       number("sharpness", "sharpness", "picture", 10, 20),
       { ...number("equalizer", "black equalizer", "picture", 5, 10, "lifts the dark parts in games"), unproven: true },
@@ -54,7 +54,7 @@ const sample = [
   {
     number: 2, name: "LG FHD", id: "GSM5C64", x: 2560, y: -487, width: 1080, height: 1920,
     controls: [
-      number("brightness", "brightness", "picture", 100, 100),
+      number("brightness", "brightness", "picture", 75, 100),
       number("contrast", "contrast", "picture", 70, 100),
       number("sharpness", "sharpness", "picture", 50, 100),
       choice("colour", "temperature", "colour", 5, [[5, "6500k"], [6, "7500k"], [8, "9300k"], [11, "user1"]]),
@@ -64,6 +64,8 @@ const sample = [
       number("volume", "volume", "sound", 50, 255),
       choice("mute", "mute", "sound", 2, [[1, "on"], [2, "off"]]),
       choice("input", "input", "input", 17, [[17, "hdmi1"], [1, "vga1"]], { caution: INPUT_CAUTION }),
+      // an answer with no name, as some monitors give
+      choice("power", "power", "power", 9, [[1, "on"], [4, "off"]], { caution: "a monitor turned off this way may need its own power button to come back on" }),
     ],
   },
 ];

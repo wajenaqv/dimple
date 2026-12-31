@@ -81,6 +81,7 @@ const INPUTS: &[(u32, &str)] = &[
     (0x10, "dp2"),
     (0x11, "hdmi1"),
     (0x12, "hdmi2"),
+    (0x1B, "usb-c"),
 ];
 
 const POWER: &[(u32, &str)] = &[(1, "on"), (2, "standby"), (3, "suspend"), (4, "off"), (5, "hard-off")];

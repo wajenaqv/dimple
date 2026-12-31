@@ -45,7 +45,7 @@ function done() {
 export const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const NAMES = {
   dp: "DisplayPort", dp1: "DisplayPort 1", dp2: "DisplayPort 2", srgb: "sRGB", rpg: "RPG", rts: "RTS", fps: "FPS",
-  user1: "My own 1", user2: "My own 2", user3: "My own 3", "hard-off": "Off, fully",
+  user1: "My own 1", user2: "My own 2", user3: "My own 3", "hard-off": "Off, fully", "usb-c": "USB-C",
 };
 export function pretty(name) {
   if (NAMES[name]) return NAMES[name];
@@ -54,11 +54,13 @@ export function pretty(name) {
   return cap(name.replace(/(\d+)$/, " $1"));
 }
 export const isChoice = (control) => control.choices.length > 0;
+/** False when the monitor answers with a value that has no name. */
+export const known = (control) => !isChoice(control) || control.choices.some((c) => c.value === control.value);
 /** A number's place in its range, 0 to 100. */
 export const percent = (control, value = control.value) => Math.round((value / (control.max || 100)) * 100);
 /** A value in words. Short ranges (0 to 10) read better as they are. */
 export function show(control, value = control.value) {
-  if (isChoice(control)) return pretty(control.choices.find((c) => c.value === value)?.name ?? String(value));
+  if (isChoice(control)) return pretty(control.choices.find((c) => c.value === value)?.name ?? "unknown");
   return String(control.max > 30 ? percent(control, value) : value);
 }
 

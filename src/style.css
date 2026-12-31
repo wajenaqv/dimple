@@ -68,6 +68,7 @@ button:disabled { cursor: default; }
 .chip { min-height: 38px; padding: 0 14px; border-radius: 12px; background: var(--panel); font-weight: 500; }
 .chip:hover:enabled { background: var(--line); }
 .chip[aria-pressed="true"], .chip[aria-pressed="true"]:hover { background: var(--light); color: var(--on-light); }
+.unknown { flex: 1 0 100%; color: var(--soft); font-size: 14px; }
 .note { padding: 14px 16px; border-radius: 16px; background: var(--panel); }
 .note p { margin: 4px 0; color: var(--soft); }
 .note .link { min-height: 28px; }
